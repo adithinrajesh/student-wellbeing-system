@@ -1,7 +1,9 @@
 import hashlib
+import hmac
 import secrets
 from functools import wraps
 from flask import session, redirect, url_for, flash
+from werkzeug.security import check_password_hash, generate_password_hash
 from .database import get_connection
 
 ROLE_ADMIN = 'admin'
@@ -11,11 +13,16 @@ ROLE_STUDENT = 'student'
 
 
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+    """Return a salted password hash (Werkzeug's scrypt/pbkdf2 format)."""
+    return generate_password_hash(password)
 
 
 def verify_password(password: str, hashed: str) -> bool:
-    return hash_password(password) == hashed
+    """Check a password against a salted hash, or a legacy unsalted SHA-256 hex digest."""
+    if len(hashed) == 64 and all(c in "0123456789abcdef" for c in hashed):
+        legacy = hashlib.sha256(password.encode()).hexdigest()
+        return hmac.compare_digest(legacy, hashed)
+    return check_password_hash(hashed, password)
 
 
 def generate_survey_token() -> str:

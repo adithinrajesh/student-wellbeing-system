@@ -1,231 +1,104 @@
-# 🎓 Student Wellbeing Monitoring System
+# Student Wellbeing Monitoring System
 
-*A Flask-based system for tracking student wellbeing, attendance, and coursework progress.*
+[![CI](https://github.com/adithinrajesh/student-wellbeing-system/actions/workflows/ci.yml/badge.svg)](https://github.com/adithinrajesh/student-wellbeing-system/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
----
+A Flask application that helps universities monitor student wellbeing alongside attendance and coursework, so staff can spot students who may need support early. It has role-based access, anonymous weekly surveys sent through expiring one-time links, and an analytics dashboard.
 
-## 📌 Overview
+Built as a group project for the *Programming for AI* module (Group 4).
 
-The **Student Wellbeing System** is a full-stack Flask application designed to help universities:
+![Analytics dashboard](docs/analytics.png)
 
-* Track student attendance
-* Record coursework submissions
-* Collect weekly wellbeing surveys
-* Generate analytics dashboards
-* Identify students who may require support
+## Features
 
-This system supports **role-based access** (Admin, Course Leader, Wellbeing Officer, Student) and includes **secure survey token generation** with expiry rules.
+- **Role-based access control:** Admin, Course Leader, Wellbeing Officer and Student roles, with permission checks on every route
+- **Student and course management:** create, edit and delete students and courses
+- **Attendance and coursework tracking:** session attendance and on-time or late submissions
+- **Anonymous wellbeing surveys:** weekly stress (1–5), sleep hours and mood, collected through unique links that expire after 7 days and can be used only once
+- **Analytics dashboard:** weekly stress trend, attendance per student, submission statistics, and a list of students with repeated high-stress weeks
+- **Individual reports:** attendance rate, submission rate, stress trend and full survey history for each student
 
----
+![Individual student report](docs/report.png)
 
-## 🚀 Features
+## Getting started
 
-### 👤 Student Management
+Requires Python 3.10 or later.
 
-* Add, edit, delete students
-* Assign students to courses
-* Track year of study and email address
-
-### 📘 Course Management
-
-* Add, edit, delete courses
-* Admin & Course Leader only
-
-### 🧠 Wellbeing Surveys
-
-* Weekly anonymous survey
-* Stress levels, sleep hours, mood
-* Auto-expiring survey links
-* Secure token system
-* Customised survey UI
-
-### 📊 Analytics Dashboard
-
-* Stress trends
-* Attendance heatmaps
-* Submission statistics
-* High-risk student detection
-
-### 📋 Individual Report
-
-Each student receives a detailed report showing:
-
-* Attendance rate
-* Submission rate
-* Stress trend
-* Survey history
-
----
-
-## 📁 Project Structure
-
+```bash
+git clone https://github.com/adithinrajesh/student-wellbeing-system.git
+cd student-wellbeing-system
 ```
-project/
-│── src/
-│   ├── app.py
-│   ├── database.py
-│   ├── models.py
-│   ├── survey.py
-│   ├── auth.py
-│   ├── analytics.py
-│   ├── templates/
-│     ├── layout.html
-│     ├── index.html
-│     ├── students.html
-│     ├── wellbeing.html
-│     ├── attendance.html
-│     ├── submissions.html
-│     ├── analytics.html
-│     ├── survey_form.html
-│     ├── survey_success.html
-│     └── survey_expired.html
-│   
-│
-│── tests/
-│   ├── test_analytics.py
-│   ├── test_models.py
-│
-│── requirements.txt
-│── README.md
-```
-
----
-
-## 🛠 Installation
-
-### Step 1 — Clone the Repository
-
-
-### Step 2 — Create a Virtual Environment
-
-#### Windows:
 
 ```bash
 python -m venv venv
-venv\Scripts\activate
-```
-
-#### Mac/Linux:
-
-```bash
-python3 -m venv venv
 source venv/bin/activate
 ```
 
----
-
-### Step 3 — Install Dependencies
+On Windows, activate with `venv\Scripts\activate` instead.
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-### Step 4 — Initialise the Database
+Optionally, load fictional demo data (4 courses, 12 students, 8 weeks of surveys, attendance and coursework):
 
 ```bash
-python -m src.database
+python -m src.seed_demo
 ```
 
-This creates **wellbeing.db** automatically.
-
----
-
-### Step 5 — Run the Application
+Start the app:
 
 ```bash
 python src/app.py
 ```
 
-Open in browser:
+Then open http://127.0.0.1:5000. The SQLite database (`wellbeing.db`) is created automatically on first run.
 
-👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
+### Demo accounts
 
----
+| Role | Username | Password |
+|---|---|---|
+| Admin | admin | admin123 |
+| Course Leader | leader | leader123 |
+| Wellbeing Officer | officer | officer123 |
 
-## 🔐 Demo Login Accounts
+These accounts are created automatically for local demos. Set a `SECRET_KEY` environment variable and change these passwords before deploying anywhere.
 
-| Role              | Username | Password   |
-| ----------------- | -------- | ---------- |
-| Admin             | admin    | admin123   |
-| Course Leader     | leader   | leader123  |
-| Wellbeing Officer | officer  | officer123 |
-
----
-
-## 🧪 Running Tests
-
-The project includes **pytest unit tests**.
-
-Run all tests:
+## Running tests
 
 ```bash
 pytest -v
 ```
 
----
+The tests use temporary databases and cover the data models, analytics queries, password hashing and login.
 
-## 👥 Instructions for Group Members (COLAB Setup)
+## Project structure
 
-If you are working on this project as a team:
-
-### 1. Pull latest updates every time
-
-```bash
-git pull origin main
+```text
+src/
+├── app.py            Flask application factory and routes
+├── auth.py           Password hashing, login and role-based decorators
+├── database.py       SQLite schema and default users
+├── models.py         Students, courses, attendance, submissions and surveys
+├── analytics.py      Aggregations used by the dashboard and reports
+├── survey_links.py   Expiring, single-use survey tokens
+└── seed_demo.py      Fictional demo data generator
+templates/            Jinja2 templates (dashboard, forms, survey pages, reports)
+tests/                pytest suite
+docs/                 Screenshots
 ```
 
-### 2. Activate virtual environment
+## Security notes
 
-(Windows)
+- Passwords are stored as salted hashes (Werkzeug)
+- Survey tokens are random, expire after 7 days and can be used only once
+- Wellbeing officers see anonymised, aggregated data
+- Database queries are parameterised
 
-```bash
-venv\Scripts\activate
-```
+## Tech stack
 
-(Mac/Linux)
+Python · Flask · SQLite · Jinja2 · Chart.js · pytest
 
-```bash
-source venv/bin/activate
-```
+## Credits
 
-### 3. Install any new packages
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Run the system
-
-```bash
-python src/app.py
-```
-
----
-
-
-
-## 🔒 Security Notes
-
-* Survey links **expire automatically after 7 days**
-* Tokens can be used **only once**
-* Wellbeing officers see **anonymous aggregated data only**
-* Admins manage user roles and permissions
-
----
-
-## 📄 Licence
-
-This project is for **educational purposes** as part of the *Programming for AI module*.
-
----
-
-## 👨‍💻 Author
-
-
-Programming for AI — Group 4 Assessment
-
----
-
-
+Group project for the Programming for AI module. The original repository is [m-basar/student-wellbeing-system](https://github.com/m-basar/student-wellbeing-system).
