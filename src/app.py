@@ -27,7 +27,7 @@ except ImportError:
 def create_app():
     template_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'templates'))
     app = Flask(__name__, template_folder=template_dir)
-    app.config["SECRET_KEY"] = "change-this-in-real-life-use-strong-secret"
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
     init_db()
 
